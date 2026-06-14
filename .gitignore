@@ -1,0 +1,137 @@
+# =========================
+
+# Raw and processed datasets
+
+# =========================
+
+dataset/
+processed/
+processed_dedup/
+splits/
+
+# =========================
+
+# Training / evaluation outputs
+
+# =========================
+
+results/
+checkpoints/
+logs/
+runs/
+wandb/
+analysis/
+
+# =========================
+
+# Local archives and backups
+
+# =========================
+
+scripts/archive/
+archive/
+backup/
+backups/
+
+# =========================
+
+# Model checkpoints
+
+# =========================
+
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+
+# =========================
+
+# Generated molecular features / cached arrays
+
+# =========================
+
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.joblib
+
+# =========================
+
+# Generated prediction / metric files
+
+# =========================
+
+*.csv~
+*.json~
+**predictions.csv
+predictions**.csv
+metrics_*.json
+summary_results.csv
+all_runs.csv
+
+# =========================
+
+# Python cache
+
+# =========================
+
+**pycache**/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# =========================
+
+# Virtual environments
+
+# =========================
+
+.venv/
+venv/
+env/
+ENV/
+conda_env/
+
+# =========================
+
+# Jupyter
+
+# =========================
+
+.ipynb_checkpoints/
+
+# =========================
+
+# IDE and editor files
+
+# =========================
+
+.idea/
+.vscode/
+*.iml
+
+# =========================
+
+# System files
+
+# =========================
+
+.DS_Store
+Thumbs.db
+
+# =========================
+
+# Temporary files
+
+# =========================
+
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*.orig
