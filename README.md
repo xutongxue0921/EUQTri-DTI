@@ -1,8 +1,8 @@
 # EUQTri-DTI
 
-Official implementation of **EUQTri-DTI**, a multimodal deep learning framework with a joint uncertainty quantification scheme for drug--target interaction prediction.
+Official implementation of **EUQTri-DTI**, a multimodal deep learning framework with a joint uncertainty quantification scheme for drug--target interaction (DTI) prediction.
 
-EUQTri-DTI integrates **1D protein sequences**, **2D molecular images**, and **3D molecular graphs** to learn complementary drug--target representations. The model further provides uncertainty-aware predictions through evidential uncertainty and predictive entropy.
+EUQTri-DTI integrates **1D protein sequences**, **2D molecular images**, and **3D molecular graphs** to learn complementary drug--target representations. The model provides uncertainty-aware predictions by combining evidential uncertainty and predictive entropy.
 
 ---
 
@@ -50,9 +50,9 @@ EUQTri_DTI/
 │
 ├── docs/                     # Additional documentation
 ├── configs/                  # Configuration files
-├── results/                  # Results; not tracked by Git
-├── checkpoints/              # Checkpoints; not tracked by Git
-├── logs/                     # Logs; not tracked by Git
+├── results/                  # Experimental results; not tracked by Git
+├── checkpoints/              # Model checkpoints; not tracked by Git
+├── logs/                     # Training logs; not tracked by Git
 ├── analysis/                 # Generated analysis files; not tracked by Git
 ├── requirements.txt
 ├── README.md
@@ -72,8 +72,8 @@ pip install -r requirements.txt
 Main dependencies include:
 
 ```text
-Python
-PyTorch
+Python >= 3.8
+PyTorch >= 1.12
 NumPy
 Pandas
 scikit-learn
@@ -82,6 +82,8 @@ RDKit
 ```
 
 A CUDA-enabled GPU is recommended for training. PyTorch should be installed according to the local CUDA version. RDKit can be installed either from `conda-forge` or from `rdkit-pypi`; `conda-forge` is recommended for large-scale molecular preprocessing.
+
+The exact package versions used in the experiments are provided in `requirements.txt`.
 
 ---
 
@@ -139,6 +141,9 @@ python scripts/check_data.py --dataset Davis --processed-root processed --featur
 python scripts/check_data.py --dataset KIBA --processed-root processed --feature-check count
 ```
 
+
+
+
 Expected paper-mode interaction-pair statistics are:
 
 | Dataset  | Interaction Pairs | Positives | Negatives |
@@ -151,7 +156,7 @@ Processed feature-construction statistics are:
 
 | Dataset  | Unique Drugs in `pairs.csv` | Unique Targets in `pairs.csv` |
 | -------- | --------------------------: | ----------------------------: |
-| DrugBank |                       5,832 |                         4,085 |
+| DrugBank |                       6,148 |                         4,085 |
 | Davis    |                          68 |                           379 |
 | KIBA     |                       2,068 |                           225 |
 
@@ -171,11 +176,12 @@ python scripts/build_splits.py \
   --overwrite
 ```
 
-This generates:
+This generates split files such as:
 
 ```text
 splits/drugbank/random_seed2021.json
 splits/drugbank/drug_coldstart_seed2021.json
+splits/drugbank/target_coldstart_seed2021.json
 splits/davis/random_seed2021.json
 splits/kiba/random_seed2021.json
 ```
@@ -189,7 +195,9 @@ python scripts/check_splits.py \
   --seed 2021
 ```
 
-The random-split setting uses an 8:1:1 train/validation/test split. DrugBank additionally supports a drug cold-start split, where drugs in the test set are unseen during training and validation.
+The random-split setting uses an 8:1:1 train/validation/test split.
+
+DrugBank additionally supports cold-start evaluation settings used in the revised manuscript. In the drug cold-start setting, drugs in the test set are unseen during training and validation. In the target cold-start setting, targets in the test set are unseen during training and validation.
 
 ---
 
@@ -224,7 +232,7 @@ python scripts/train_dti.py \
   --seed 2021
 ```
 
-### Five independent runs
+### Five training seeds on a fixed split
 
 ```bash
 for seed in 2021 2022 2023 2024 2025
@@ -242,7 +250,7 @@ do
 done
 ```
 
-The same command format can be applied to Davis, KIBA, and DrugBank drug cold-start by replacing `--csv`, `--split_json`, and `--out_dir`.
+The same command format can be applied to Davis, KIBA, and DrugBank cold-start settings by replacing `--csv`, `--split_json`, and `--out_dir`.
 
 For example, the DrugBank drug cold-start split uses:
 
@@ -250,6 +258,14 @@ For example, the DrugBank drug cold-start split uses:
 --csv processed/drugbank/pairs.csv
 --split_json splits/drugbank/drug_coldstart_seed2021.json
 --out_dir results/drugbank_drug_coldstart_seed${seed}
+```
+
+The DrugBank target cold-start split uses:
+
+```text
+--csv processed/drugbank/pairs.csv
+--split_json splits/drugbank/target_coldstart_seed2021.json
+--out_dir results/drugbank_target_coldstart_seed${seed}
 ```
 
 Davis uses:
@@ -400,6 +416,8 @@ Mean_Uncertainty
 Mean_Entropy
 ```
 
+`Mean_Uncertainty` denotes the mean evidential uncertainty, and `Mean_Entropy` denotes the mean predictive entropy.
+
 Prediction and uncertainty analysis scripts can additionally generate:
 
 ```text
@@ -446,7 +464,7 @@ analysis/
 scripts/archive/
 ```
 
-The repository tracks source code, scripts, configuration files, documentation, and README files.
+The repository tracks source code, scripts, configuration files, documentation, and README files. All split files can be regenerated using the provided scripts and random seed.
 
 ---
 
@@ -462,3 +480,4 @@ The citation information will be updated after publication.
   year    = {2026}
 }
 ```
+
